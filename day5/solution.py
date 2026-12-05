@@ -2,69 +2,45 @@ import sys
 from collections import deque
 
 
-def Operation(raw_text: str):
-    def literal(val, A):
-        next_val = val * 10 + A
-        if next_val <= 9999:
-            val = next_val
-        return val
-
-    def multiply(val, A):
-        next_val = val * A
-        if next_val <= 9999:
-            val = next_val
-        return val
-
-    def divide(val, A):
-        return val // A
-
-    def replace(val, A, B):
-        next_val = int(str(val).replace(A, B))
-        if next_val <= 9999:
-            val = next_val
-        return val
-
-    def octal(val):
-        next_val = int(f"{val:o}")
-        if next_val <= 9999:
-            val = next_val
-        return val
-
-    def backspace(val):
-        return val // 10
-
+def make_operator(raw_text: str):
     unwrapped = raw_text[1:-1]
-    match unwrapped[0]:
-        case "*":
-            A = int(unwrapped[1:])
-            return lambda v: multiply(v, A)
-        case "/":
-            A = int(unwrapped[1:])
-            return lambda v: divide(v, A)
-        case "o":
-            return lambda v: octal(v)
-        case "b":
-            return lambda v: backspace(v)
-        case _:
-            if "->" in unwrapped:
-                A, B = [x for x in unwrapped.split("->")]
-                return lambda v: replace(v, A, B)
-            else:
+
+    if "->" in unwrapped:
+        A, B = unwrapped.split("->")
+        op = lambda v: int(str(v).replace(A, B))
+    else:
+        match unwrapped[0]:
+            case "*":
+                A = int(unwrapped[1:])
+                op = lambda v: v * A
+            case "/":
+                A = int(unwrapped[1:])
+                op = lambda v: v // A
+            case "o":
+                op = lambda v: int(f"{v:o}")
+            case "b":
+                op = lambda v: v // 10
+            case _:
                 A = int(unwrapped)
-                return lambda v: literal(v, A)
+                op = lambda v: v * 10 + A
+
+    def clamped_op(v):
+        next_val = op(v)
+        return next_val if next_val <= 9999 else v
+
+    return clamped_op
 
 
-all_codes = sys.stdin.read().split()
-all_operations = [Operation(x) for x in all_codes]
+operators = [make_operator(op) for op in sys.stdin.read().split()]
 
 
 Q = deque([0])
-visited = {0: 0}  # val: depth
+visited = {0: 0}
 
 
 while len(Q) > 0:
     val = Q.popleft()
-    for op in all_operations:
+    for op in operators:
         next_val = op(val)
         if next_val not in visited:
             visited[next_val] = visited[val] + 1
