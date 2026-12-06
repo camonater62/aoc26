@@ -43,8 +43,8 @@ N = len(counts[3]) // 4 + 2
 grid = [[0 for _ in range(N)] for _ in range(N)]
 
 used = set()
-for y in range(len(grid)):
-    for x in range(len(grid[y])):
+for y in range(N):
+    for x in range(N):
         needed = []
 
         for ox, oy in [(-1, 0), (0, -1), (1, 0), (0, 1)]:
@@ -99,9 +99,9 @@ accessors = [
 
 def find_important_points(access):
     actual_id_coords = dict()
-    for y in range(len(grid)):
-        for x in range(len(grid[y])):
-            id = access(y, x)
+    for y in range(N):
+        for x in range(N):
+            id = access(x, y)
             if id in desired_id_coords or id == 2026:
                 actual_id_coords[id] = Vec2(x, y)
     return actual_id_coords
