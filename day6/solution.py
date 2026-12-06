@@ -38,19 +38,17 @@ counts = defaultdict(list)
 for k, v in adj.items():
     counts[len(v)].append(k)
 
-edge_len = len(counts[3]) // 4 + 2
+N = len(counts[3]) // 4 + 2
 
-grid = [[0 for _ in range(edge_len)] for _ in range(edge_len)]
+grid = [[0 for _ in range(N)] for _ in range(N)]
 
-grid[0][0] = counts[2][0]
-used = {grid[0][0]}
-
+used = set()
 for y in range(len(grid)):
     for x in range(len(grid[y])):
         needed = []
 
         for ox, oy in [(-1, 0), (0, -1), (1, 0), (0, 1)]:
-            if (0 <= (x + ox) < edge_len) and (0 <= (y + oy) < edge_len):
+            if (0 <= (x + ox) < N) and (0 <= (y + oy) < N):
                 if grid[y + oy][x + ox] != 0:
                     needed.append(grid[y + oy][x + ox])
 
@@ -77,7 +75,7 @@ for y in range(len(grid)):
         grid[y][x] = next_id
 
 
-print("Part 1:", grid[edge_len // 2][edge_len // 2])
+print("Part 1:", grid[N // 2][N // 2])
 
 
 desired_id_coords = {
@@ -86,28 +84,35 @@ desired_id_coords = {
     3: Vec2(56, 35),
 }
 
-actual_id_coords = dict()
-
-# Found needed operations by plotting
-
-# horizontal flip
-for y in range(len(grid)):
-    for x in range(len(grid[y]) // 2):
-        t = grid[y][x]
-        grid[y][x] = grid[y][len(grid) - x - 1]
-        grid[y][len(grid) - x - 1] = t
-
-for y in range(len(grid) // 2):
-    grid[y], grid[len(grid) - y - 1] = grid[len(grid) - y - 1], grid[y]
-
-for y in range(len(grid)):
-    for x in range(len(grid[y])):
-        id = grid[y][x]
-        if id in desired_id_coords or id == 2026:
-            actual_id_coords[id] = Vec2(x, y)
+accessors = [
+    lambda x, y: grid[y][x],  # identity
+    lambda x, y: grid[y][N - x - 1],  # horizontal reflection
+    lambda x, y: grid[N - y - 1][x],  # vertical reflection
+    lambda x, y: grid[N - y - 1][N - x - 1],  # 180 rotation
+    # transposed versions:
+    lambda x, y: grid[x][y],  # identity
+    lambda x, y: grid[N - x - 1][y],  # horizontal reflection
+    lambda x, y: grid[x][N - y - 1],  # vertical reflection
+    lambda x, y: grid[N - x - 1][N - y - 1],  # 180 rotation
+]
 
 
-offset = desired_id_coords[1] - actual_id_coords[1]
-pos_2026 = actual_id_coords[2026] + offset
+def find_important_points(access):
+    actual_id_coords = dict()
+    for y in range(len(grid)):
+        for x in range(len(grid[y])):
+            id = access(y, x)
+            if id in desired_id_coords or id == 2026:
+                actual_id_coords[id] = Vec2(x, y)
+    return actual_id_coords
 
-print(f"Part 2: {pos_2026.x},{pos_2026.y}")
+
+for accessor in accessors:
+    points = find_important_points(accessor)
+    if (
+        points[2] - points[1] == desired_id_coords[2] - desired_id_coords[1]
+        and points[3] - points[1] == desired_id_coords[3] - desired_id_coords[1]
+    ):
+        offset = desired_id_coords[1] - points[1]
+        pos_2026 = points[2026] + offset
+        print(f"Part 2: {pos_2026.x},{pos_2026.y}")
