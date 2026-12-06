@@ -1,5 +1,20 @@
 import sys
 from collections import defaultdict
+from dataclasses import dataclass
+import math
+
+
+@dataclass(frozen=True)
+class Vec2:
+    x: int = 0
+    y: int = 0
+
+    def __add__(self, other: "Vec2") -> "Vec2":
+        return Vec2(self.x + other.x, self.y + other.y)
+
+    def __sub__(self, other: "Vec2") -> "Vec2":
+        return Vec2(self.x - other.x, self.y - other.y)
+
 
 lines = [line for line in sys.stdin.readlines()]
 
@@ -66,19 +81,10 @@ print("Part 1:", grid[edge_len // 2][edge_len // 2])
 
 
 desired_id_coords = {
-    1: (47, 30),
-    2: (29, 59),
-    3: (56, 35),
+    1: Vec2(47, 30),
+    2: Vec2(29, 59),
+    3: Vec2(56, 35),
 }
-
-actual_id_coords = dict()
-
-for y in range(len(grid)):
-    for x in range(len(grid[y])):
-        id = grid[y][x]
-        if id in desired_id_coords or id == 2026:
-            actual_id_coords[id] = (x, y)
-
 
 actual_id_coords = dict()
 
@@ -98,14 +104,10 @@ for y in range(len(grid)):
     for x in range(len(grid[y])):
         id = grid[y][x]
         if id in desired_id_coords or id == 2026:
-            actual_id_coords[id] = (x, y)
+            actual_id_coords[id] = Vec2(x, y)
 
 
-offset = (
-    desired_id_coords[1][0] - actual_id_coords[1][0],
-    desired_id_coords[1][1] - actual_id_coords[1][1],
-)
+offset = desired_id_coords[1] - actual_id_coords[1]
+pos_2026 = actual_id_coords[2026] + offset
 
-print(
-    f"Part 2: {actual_id_coords[2026][0] + offset[0]},{actual_id_coords[2026][1] + offset[1]}"
-)
+print(f"Part 2: {pos_2026.x},{pos_2026.y}")
