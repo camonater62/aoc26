@@ -1,6 +1,5 @@
 import sys
 from collections import defaultdict
-from copy import deepcopy
 
 lines = [line for line in sys.stdin.readlines()]
 
@@ -81,9 +80,6 @@ for y in range(len(grid)):
             actual_id_coords[id] = (x, y)
 
 
-for id in desired_id_coords:
-    print(actual_id_coords[id], "->", desired_id_coords[id])
-
 actual_id_coords = dict()
 
 # Found needed operations by plotting
@@ -104,14 +100,12 @@ for y in range(len(grid)):
         if id in desired_id_coords or id == 2026:
             actual_id_coords[id] = (x, y)
 
-print(actual_id_coords[2026])
-
-for id in desired_id_coords:
-    print(actual_id_coords[id], "->", desired_id_coords[id])
 
 offset = (
     desired_id_coords[1][0] - actual_id_coords[1][0],
     desired_id_coords[1][1] - actual_id_coords[1][1],
 )
-print(offset)
-print(actual_id_coords[2026][0] + offset[0], actual_id_coords[2026][1] + offset[1])
+
+print(
+    f"Part 2: {actual_id_coords[2026][0] + offset[0]},{actual_id_coords[2026][1] + offset[1]}"
+)
